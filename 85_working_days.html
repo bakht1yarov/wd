@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working Days Calculator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap');
+
+        body {
+            background-color: #fce4ec; /* Pinkish light */
+            font-family: 'Lato', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        .calculator {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(200, 100, 150, 0.15);
+            width: 400px;
+            text-align: center;
+        }
+
+        h2 { margin: 0 0 5px; color: #d81b60; font-weight: 700; font-size: 1.8rem;}
+        p.subtitle { color: #888; margin-bottom: 25px;}
+
+        .date-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            text-align: left;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        input[type="date"] {
+            padding: 12px 15px;
+            border: 2px solid #f8bbd0;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            font-size: 1rem;
+            color: #333;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        input[type="date"]:focus {
+            border-color: #d81b60;
+        }
+
+        .btn {
+            background: #d81b60;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 25px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: #ad1457; }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fdf2f6;
+            border-radius: 8px;
+            border: 1px dashed #d81b60;
+            display: none;
+        }
+
+        .result h3 { margin: 0; color: #d81b60; font-size: 2.5rem; }
+        .result span { font-size: 1rem; font-weight: bold; color: #555;}
+        
+        .breakdown {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #777;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .breakdown div {
+            display: flex;
+            flex-direction: column;
+        }
+        .breakdown b { color: #333; font-size: 1.2rem;}
+
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <h2>Working Days</h2>
+        <p class="subtitle">Calculate business days between two dates</p>
+
+        <div class="date-inputs">
+            <div class="input-group">
+                <label>Start Date</label>
+                <input type="date" id="start-date">
+            </div>
+            <div class="input-group">
+                <label>End Date</label>
+                <input type="date" id="end-date">
+            </div>
+        </div>
+
+        <button class="btn" id="calcBtn">Calculate Days</button>
+
+        <div class="result" id="resultBox">
+            <h3 id="workDays">0</h3>
+            <span>Working Days</span>
+            
+            <div class="breakdown">
+                <div>Total Days <b id="totalDays">0</b></div>
+                <div>Weekends <b id="weekendDays">0</b></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startDateInp = document.getElementById('start-date');
+        const endDateInp = document.getElementById('end-date');
+        const calcBtn = document.getElementById('calcBtn');
+        const resultBox = document.getElementById('resultBox');
+        const workDaysEl = document.getElementById('workDays');
+        const totalDaysEl = document.getElementById('totalDays');
+        const weekendDaysEl = document.getElementById('weekendDays');
+
+        // Defaults: Today and +7 days
+        const today = new Date();
+        const nextWeek = new Date(today);
+        nextWeek.setDate(today.getDate() + 7);
+
+        startDateInp.value = today.toISOString().split('T')[0];
+        endDateInp.value = nextWeek.toISOString().split('T')[0];
+
+        calcBtn.addEventListener('click', () => {
+            const startStr = startDateInp.value;
+            const endStr = endDateInp.value;
+
+            if(!startStr || !endStr) return alert("Please select both dates.");
+
+            // Reset time part to avoid timezone offsets
+            const start = new Date(startStr + 'T00:00:00'); 
+            const end = new Date(endStr + 'T00:00:00');
+
+            if (start > end) {
+                return alert("End date must be after Start date!");
+            }
+
+            let current = new Date(start);
+            let totalDays = 0;
+            let weekends = 0;
+            let working = 0;
+
+            // Loop through each day
+            while (current <= end) {
+                totalDays++;
+                const dayOfWeek = current.getDay(); // 0 is Sunday, 6 is Saturday
+                
+                if (dayOfWeek === 0 || dayOfWeek === 6) {
+                    weekends++;
+                } else {
+                    working++;
+                }
+
+                current.setDate(current.getDate() + 1);
+            }
+
+            workDaysEl.innerText = working;
+            totalDaysEl.innerText = totalDays;
+            weekendDaysEl.innerText = weekends;
+
+            resultBox.style.display = 'block';
+        });
+    </script>
+</body>
+</html>
